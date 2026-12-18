@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     # SEARCH_PROVIDERS turns them all on unless this is set explicitly.
     lookup_providers: list[str] = Field(default_factory=list)
     wikipedia_lang: str = "en"
+    # Ask the Internet Archive whether archived copies of a finding's page exist (free, no key).
+    archive_check: bool = True
     brave_api_key: str | None = None
     hibp_api_key: str | None = None
     hibp_user_agent: str = "PrivacyGuard-Monitor"

@@ -179,6 +179,51 @@ def recheck_finding(db: Session, f: ExposureFinding) -> dict:
     return result
 
 
+ARCHIVE_GUIDANCE = [
+    "The Internet Archive keeps its own copies of web pages, separately from the website. Removing the original page "
+    "does not remove the archived copy.",
+    "Open the archived copy to see what it shows. If it exposes your personal information, the Internet Archive's "
+    "help page says to email info@archive.org with the link(s), the time period you want excluded, the period you "
+    "controlled the site (if you did), and any other helpful information.",
+    "Fill in the bracketed parts of the draft below and send it from your own email. The Internet Archive reviews "
+    "each request and does not guarantee the outcome.",
+]
+
+
+def archive_status(f: ExposureFinding) -> dict:
+    """Whether the Internet Archive holds a copy of this finding's page. Never raises."""
+    from app.core.errors import ProviderError
+    from app.providers.archive import HELP_URL, INTIMATE_IMAGES_URL, SOURCE, removal_draft
+    from app.providers.registry import get_archive
+
+    out: dict = {"source": SOURCE, "help_url": HELP_URL, "intimate_images_url": INTIMATE_IMAGES_URL,
+                 "guidance": ARCHIVE_GUIDANCE, "checked_at": now().isoformat(), "draft": None,
+                 "archived": None, "snapshot_url": None, "captured_at": None}  # fmt: skip
+    if f.is_demo:
+        return out | {"note": "Demo data is not checked against the archive."}
+    archive = get_archive()
+    if archive is None:
+        return out | {"note": "Archive checks are switched off on this site."}
+    try:
+        snap = archive.closest(f.source_url)
+    except ProviderError as exc:
+        return out | {"error": exc.message}
+    if snap is None:
+        return out | {"archived": False}
+    return out | {"archived": True, **snap, "draft": removal_draft(f.source_url, snap["snapshot_url"])}
+
+
+def _warn_if_archived(db: Session, f: ExposureFinding) -> None:
+    st = archive_status(f)
+    if st.get("archived"):
+        raise_alert(db, f.owner_id, f.profile_id, AlertType.removal_update, Severity.low,
+                    f"An archived copy of the page on {f.domain} may still exist",
+                    "The page is gone from the website, but the Internet Archive has a copy from "
+                    f"{(st.get('captured_at') or '')[:10] or 'an earlier date'}. Review it and request removal if it "
+                    "shows your personal information.",
+                    dedupe_key=f"archive:{f.id}", related={"finding_id": str(f.id), "snapshot_url": st["snapshot_url"]})  # fmt: skip
+
+
 def _on_content_gone(db: Session, f: ExposureFinding, res: FetchResult) -> None:
     from app.modules.removal.service import transition
 
@@ -193,6 +238,7 @@ def _on_content_gone(db: Session, f: ExposureFinding, res: FetchResult) -> None:
                link=f"/app/requests/{r.id}")  # fmt: skip
     if reqs or f.status in (FindingStatus.removal_requested,):
         f.status = FindingStatus.removed
+        _warn_if_archived(db, f)
 
 
 def recheck_profile(db: Session, profile: IdentityProfile, limit: int = 50) -> dict:

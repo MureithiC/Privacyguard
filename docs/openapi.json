@@ -1309,6 +1309,48 @@
         }
       }
     },
+    "/api/v1/findings/{finding_id}/archive": {
+      "get": {
+        "tags": [
+          "discovery"
+        ],
+        "summary": "Finding Archive",
+        "description": "Whether the Internet Archive holds a copy of this page, with guidance on asking for its removal.",
+        "operationId": "finding_archive_api_v1_findings__finding_id__archive_get",
+        "parameters": [
+          {
+            "name": "finding_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Finding Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/mentions": {
       "get": {
         "tags": [

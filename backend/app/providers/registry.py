@@ -65,6 +65,20 @@ def get_lookup_providers() -> list:
 
 
 @lru_cache
+def _wayback():
+    from app.providers.archive import WaybackArchive
+
+    return WaybackArchive()
+
+
+def get_archive():
+    """The archived-copies checker, or None when switched off (ARCHIVE_CHECK=false)."""
+    if "archive" in _overrides:
+        return _overrides["archive"]
+    return _wayback() if get_settings().archive_check else None
+
+
+@lru_cache
 def _xposedornot():
     """One shared instance so its per-email cache and catalogue cache are reused."""
     from app.providers.breach.xposedornot import XposedOrNotProvider

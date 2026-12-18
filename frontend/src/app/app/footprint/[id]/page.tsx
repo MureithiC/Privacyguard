@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { use, useState } from "react";
+import { ArchiveCard } from "@/components/archive-card";
 import { RequestRemovalButton } from "@/components/request-removal";
 import { Alert, Badge, Button, Card, ConfidenceMeter, DemoBadge, PageHeader, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -67,7 +68,7 @@ export default function FindingDetail({ params }: { params: Promise<{ id: string
         </Alert>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
         <div className="space-y-6">
           <Card title="Why we think this is you">
             <ConfidenceMeter value={f.confidence} band={f.confidence_band} />
@@ -171,6 +172,7 @@ export default function FindingDetail({ params }: { params: Promise<{ id: string
               </ul>
             )}
           </Card>
+          <ArchiveCard findingId={f.id} isDemo={f.is_demo} />
           <Card title="Private note">
             <textarea className="input min-h-24" aria-label="Private note" defaultValue={f.user_note ?? ""} onChange={(e) => setNote(e.target.value)} />
             <Button size="sm" variant="secondary" className="mt-2" disabled={note === null} onClick={async () => { await api(`/findings/${id}`, { method: "PATCH", body: { note } }); setNote(null); }}>

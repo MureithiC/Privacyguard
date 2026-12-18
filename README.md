@@ -33,7 +33,7 @@ For development without Docker, see the hosting guide §6.
 
 ## Tests (last run 2026-12-18)
 
-* Backend: **117 passed** (`cd backend && pytest`), ruff clean, bandit clean, pip-audit clean, `alembic check` clean.
+* Backend: **122 passed** (`cd backend && pytest`), ruff clean, bandit clean, pip-audit clean, `alembic check` clean.
 * Browser E2E (Playwright): **4 passed** against the dev servers, the Docker Compose stack and the single-container Render image.
 * Live free sources checked from the Render image: XposedOrNot breach data and the California Data Broker Registry import (602 brokers). GDELT could not be reached from the build sandbox and is verified on the first live scan.
 

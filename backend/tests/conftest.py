@@ -10,6 +10,7 @@ os.environ.update({
     "SMS_BACKEND": "memory",
     "SEARCH_PROVIDERS": '["demo"]',
     "BREACH_PROVIDERS": '["demo"]',
+    "ARCHIVE_CHECK": "false",
     "TASKS_EAGER": "true",
     "ALL_FREE": "false",  # paid-plan limits stay under test; all-free mode has its own test
     "QUICK_CHECK_PER_HOUR": "1000",
@@ -54,7 +55,7 @@ def _clean(_schema):
     registry.set_override("mailer", mailer)
     registry.set_override("sms", sms)
     yield
-    for name in ("mailer", "sms", "search", "breach", "llm", "lookup"):
+    for name in ("mailer", "sms", "search", "breach", "llm", "lookup", "archive"):
         registry.set_override(name, None)
 
 

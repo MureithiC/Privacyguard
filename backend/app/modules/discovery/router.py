@@ -241,6 +241,16 @@ def note_finding(finding_id: uuid.UUID, body: NoteIn, user: User = Depends(get_c
 
 
 # ───────── news & mentions ─────────
+@router.get("/findings/{finding_id}/archive")
+def finding_archive(finding_id: uuid.UUID, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Whether the Internet Archive holds a copy of this page, with guidance on asking for its removal."""
+    from app.modules.monitoring.service import archive_status
+
+    f = get_finding(db, user, finding_id)
+    get_rate_limiter().check(f"archive:{user.id}", 60, 3600, "Too many archive checks. Please try again later.")
+    return {"data": archive_status(f)}
+
+
 @router.get("/mentions")
 def list_mentions(
     profile_id: uuid.UUID | None = None,

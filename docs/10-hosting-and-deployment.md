@@ -143,6 +143,7 @@ Live, free, no-key data sources (`SEARCH_PROVIDERS` / `BREACH_PROVIDERS` = `["fr
 | Gravatar | Public profile linked to your email (only a SHA-256 hash is sent) | ~100/hour per server IP; budget 90 |
 | GitHub, GitLab | Public developer profile for your username | GitHub 60/hour per IP (budget 50) |
 | Bluesky, Mastodon | Public social profile for your handle (`name`, `name.bsky.social`, `@name@instance`) | Custom Mastodon instances go through the SSRF guard |
+| Internet Archive (Wayback availability API) | Whether an archived copy of a finding's page exists (on request, and after a verified removal) | Budget 300/hour; throttles bursts. Switch off with `ARCHIVE_CHECK=false` |
 | Stack Exchange | Stack Overflow profile with exactly your name or username | 300/day per IP; budget 250 |
 | California Data Broker Registry | Data broker directory and official privacy contacts | Re-imported on every start (background, failure-tolerant) |
 | Pwned Passwords | Password check (in the browser, k-anonymity) | None |

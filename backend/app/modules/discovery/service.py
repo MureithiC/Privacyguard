@@ -314,6 +314,8 @@ def add_user_reported(db: Session, profile: IdentityProfile, url: str, title: st
     org = db.scalar(select(Organisation).where(Organisation.primary_domain == domain))
     hint = category_hint or (org.category.value if org and org.category != ContentCategory.other else None)
     category = classify(domain, title, None, "web", hint)
+    if category == ContentCategory.search_result:
+        category = ContentCategory.other  # a page the user visited is a website page, not a search-engine result
     if org is None:
         org = _org_for_domain(db, domain, category, None, False)
     names = [i.id for i in usable_identifiers(db, profile) if i.type in NAME_TYPES]
