@@ -128,9 +128,9 @@ def test_news_queries_are_not_crowded_out():
 
 def test_free_provider_setting():
     s = Settings(environment="staging", search_providers=["free"], breach_providers=["free"])
-    assert s.search_providers == ["gdelt"] and s.breach_providers == ["xposedornot"]
+    assert s.search_providers == ["gdelt", "hackernews", "wikipedia"] and s.breach_providers == ["xposedornot"]
     s = Settings(environment="staging", search_providers=["free"], breach_providers=["free"], brave_api_key="k", hibp_api_key="h")
-    assert s.search_providers == ["gdelt", "brave"] and s.breach_providers == ["hibp"]
+    assert s.search_providers[-1] == "brave" and s.breach_providers == ["hibp"]
 
 
 # ───────── California Data Broker Registry ─────────

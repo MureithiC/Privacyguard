@@ -54,7 +54,7 @@ def _clean(_schema):
     registry.set_override("mailer", mailer)
     registry.set_override("sms", sms)
     yield
-    for name in ("mailer", "sms", "search", "breach", "llm"):
+    for name in ("mailer", "sms", "search", "breach", "llm", "lookup"):
         registry.set_override(name, None)
 
 

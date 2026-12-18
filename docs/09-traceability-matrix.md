@@ -1,6 +1,6 @@
 # 09 · Requirements traceability matrix
 
-Results are from runs executed on 2026‑12‑18. **Backend: 105 tests, 0 failures** (pytest with PostgreSQL 16). **Browser E2E: 4 of 4 passed** against the Docker Compose stack (separate Celery worker and beat, SMTP to Mailpit). They also pass against the single-process dev stack.
+Results are from runs executed on 2026‑12‑18. **Backend: 117 tests, 0 failures** (pytest with PostgreSQL 16). **Browser E2E: 4 of 4 passed** against the Docker Compose stack (separate Celery worker and beat, SMTP to Mailpit). They also pass against the single-process dev stack.
 
 Test files: `U` = `backend/tests/test_unit_core.py`, `A` = `test_auth_identity.py`, `F` = `test_flows.py`, `FS` = `test_free_sources.py`, `E2E` = `frontend/e2e/journey.spec.ts`.
 

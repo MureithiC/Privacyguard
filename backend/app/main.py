@@ -105,7 +105,9 @@ def create_app() -> FastAPI:
 
     @app.get(f"{settings.api_prefix}/meta", tags=["ops"])
     def meta():
-        from app.providers.registry import get_breach_provider, get_search_providers
+        from app.providers.lookup.profiles import CREDITS as LOOKUP_CREDITS
+        from app.providers.registry import get_breach_provider, get_lookup_providers, get_search_providers
+        from app.providers.search.community import CREDITS as COMMUNITY_CREDITS
 
         bp = get_breach_provider()
         sps = get_search_providers()
@@ -114,11 +116,14 @@ def create_app() -> FastAPI:
                    "gdelt": {"name": "The GDELT Project", "url": "https://www.gdeltproject.org", "for": "news search"},
                    "hibp": {"name": "Have I Been Pwned", "url": "https://haveibeenpwned.com", "for": "breach data"},
                    "brave": {"name": "Brave Search", "url": "https://brave.com/search/api/", "for": "web search"}}
-        used = [p.code for p in sps] + ([bp.code] if bp else [])
+        credits |= COMMUNITY_CREDITS | LOOKUP_CREDITS
+        lps = get_lookup_providers()
+        used = [p.code for p in sps] + ([bp.code] if bp else []) + [p.code for p in lps]
         return {"data": {
             "environment": settings.environment,
             "search_providers": [{"code": p.code, "demo": p.is_demo} for p in sps],
             "breach_provider": {"code": bp.code, "demo": bp.is_demo} if bp else None,
+            "lookup_providers": [p.code for p in lps],
             "attributions": [credits[c] for c in used if c in credits],
             "all_free": settings.all_free,
         }}  # fmt: skip

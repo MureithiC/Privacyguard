@@ -43,6 +43,10 @@ class Settings(BaseSettings):
     # Providers. Empty list → feature disabled; "demo" providers never run in production.
     search_providers: list[str] = Field(default_factory=lambda: ["demo"])
     breach_providers: list[str] = Field(default_factory=lambda: ["demo"])
+    # Exact-identifier profile lookups (gravatar, github, gitlab, bluesky, mastodon, stackexchange). "free" in
+    # SEARCH_PROVIDERS turns them all on unless this is set explicitly.
+    lookup_providers: list[str] = Field(default_factory=list)
+    wikipedia_lang: str = "en"
     brave_api_key: str | None = None
     hibp_api_key: str | None = None
     hibp_user_agent: str = "PrivacyGuard-Monitor"
@@ -97,7 +101,9 @@ class Settings(BaseSettings):
         # "free": only free, key-less official sources (GDELT news, XposedOrNot breaches), plus Brave or HIBP
         # if a key is ever added.
         if self.search_providers == ["free"]:
-            self.search_providers = ["gdelt"] + (["brave"] if self.brave_api_key else [])
+            self.search_providers = ["gdelt", "hackernews", "wikipedia"] + (["brave"] if self.brave_api_key else [])
+            if not self.lookup_providers:
+                self.lookup_providers = ["gravatar", "github", "gitlab", "bluesky", "mastodon", "stackexchange"]
         if self.breach_providers == ["free"]:
             self.breach_providers = ["hibp"] if self.hibp_api_key else ["xposedornot"]
         if self.search_providers == ["auto"]:

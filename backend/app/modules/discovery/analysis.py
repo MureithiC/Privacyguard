@@ -47,8 +47,9 @@ KNOWN_DOMAINS: dict[str, ContentCategory] = {
     **dict.fromkeys(["acxiom.com", "epsilon.com", "oracle.com", "lexisnexis.com", "zoominfo.com", "rocketreach.co",
                      "apollo.io", "databroker-demo.example"], ContentCategory.data_broker),
     **dict.fromkeys(["facebook.com", "instagram.com", "linkedin.com", "x.com", "twitter.com", "tiktok.com",
-                     "youtube.com", "pinterest.com", "threads.net", "bsky.app", "snapchat.com"], ContentCategory.social_media),
-    **dict.fromkeys(["reddit.com", "quora.com", "stackexchange.com", "stackoverflow.com", "forum-demo.example"],
+                     "youtube.com", "pinterest.com", "threads.net", "bsky.app", "snapchat.com", "gravatar.com", "github.com",
+                     "gitlab.com", "mastodon.social"], ContentCategory.social_media),
+    **dict.fromkeys(["reddit.com", "quora.com", "stackexchange.com", "stackoverflow.com", "ycombinator.com", "forum-demo.example"],
                     ContentCategory.forum),
     **dict.fromkeys(["medium.com", "substack.com", "wordpress.com", "blogspot.com", "tumblr.com"], ContentCategory.blog),
     **dict.fromkeys(["yelp.com", "yellowpages.com", "crunchbase.com", "directory-demo.example"], ContentCategory.directory),
@@ -148,14 +149,18 @@ def band_for(confidence: float) -> str:
     return "strong" if confidence > 0.70 else "likely" if confidence >= NAME_ONLY_CAP else "possible"
 
 
-def score(identifiers: list[IdentifierValue], title: str | None, snippet: str | None, category: ContentCategory) -> MatchResult:
+def score(identifiers: list[IdentifierValue], title: str | None, snippet: str | None, category: ContentCategory,
+          keyed_ids: list[str] | None = None) -> MatchResult:
+    """keyed_ids: identifiers a source looked up exactly (e.g. Gravatar by email), credited even if not displayed."""
     raw = f"{title or ''} {snippet or ''}"
     text, digits = _norm(raw), _digits(raw)
     total = 0.0
     matched_ids, matched_types, reasons = [], [], []
     best_name = 0.0
+    keyed = set(keyed_ids or [])
     for ident in identifiers:
-        if not _present(ident, text, digits):
+        exact = ident.id in keyed
+        if not exact and not _present(ident, text, digits):
             continue
         matched_ids.append(ident.id)
         if ident.type.value not in matched_types:
@@ -165,7 +170,8 @@ def score(identifiers: list[IdentifierValue], title: str | None, snippet: str | 
             best_name = max(best_name, w)  # several names count once
         else:
             total += w
-        reasons.append(f"{ident.type.value.replace('_', ' ')} matches")
+        label = ident.type.value.replace("_", " ")
+        reasons.append(f"found by an exact {label} lookup" if exact and not _present(ident, text, digits) else f"{label} matches")
     total += best_name
     non_name = [t for t in matched_types if IdentifierType(t) not in NAME_TYPES]
     if matched_types and category in (ContentCategory.people_search, ContentCategory.data_broker):

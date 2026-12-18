@@ -177,9 +177,16 @@ export default function FindingDetail({ params }: { params: Promise<{ id: string
               Save note
             </Button>
           </Card>
-          <p className="text-xs text-muted">First found {fmtDate(f.first_seen_at)} · last seen {fmtDate(f.last_seen_at)} · last verified {fmtDate(f.last_verified_at)}</p>
+          <p className="text-xs text-muted">{f.provider && <>Found via {SOURCE_LABEL[f.provider] ?? f.provider} · </>}First found {fmtDate(f.first_seen_at)} · last seen {fmtDate(f.last_seen_at)} · last verified {fmtDate(f.last_verified_at)}</p>
         </div>
       </div>
     </>
   );
 }
+
+const SOURCE_LABEL: Record<string, string> = {
+  user: "you (added manually)", demo: "demo data", brave: "Brave Search", gdelt: "GDELT news search",
+  hackernews: "Hacker News search", wikipedia: "Wikipedia search", gravatar: "Gravatar email lookup",
+  github: "GitHub username lookup", gitlab: "GitLab username lookup", bluesky: "Bluesky handle lookup",
+  mastodon: "Mastodon handle lookup", stackexchange: "Stack Overflow name lookup",
+};

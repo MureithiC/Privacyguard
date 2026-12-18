@@ -44,6 +44,7 @@ Status as of 2026‑12‑18. ✅ done and tested · 🟡 partial · ⏳ pending 
 | C‑20 | "Add a page you found": user-reported findings get the same removal, tracking and re-check workflow |
 | C‑21 | Free for everyone (`ALL_FREE`): fair-use entitlements, no paid tiers shown; data-source credits on every page |
 | C‑22 | Without a real email service, requests to real organisations become manual with the official address (never "sent" falsely) |
+| C‑24 | More free sources: exact profile lookups (Gravatar, GitHub, GitLab, Bluesky, Mastodon, Stack Exchange) and mention search (Hacker News, Wikipedia); exact-lookup credit in scoring; "Found via" on each finding |
 | C‑23 | HTTP client logs silenced and URL-encoded emails redacted (found in the live container: the checked email was being logged) |
 
 ## Pending and blocked
@@ -82,6 +83,9 @@ Status as of 2026‑12‑18. ✅ done and tested · 🟡 partial · ⏳ pending 
 | B‑45 | DPAs and transfer impact assessments with HIBP, the search provider and the email provider | P0 | ⛔ legal | |
 | B‑48 | GDELT live verification | P1 | ⏳ | Not reachable from the build sandbox; built from the official docs and tested with recorded shapes. Verify on the first live scan |
 | B‑49 | Own matching model trained on users' confirmed and rejected findings (opt-in, de-identified features only) | P2 | ⏳ | Replaces hand-tuned confidence weights once there is enough labelled data |
-| B‑50 | More official broker registries (Vermont, Texas, Oregon) | P2 | ⏳ | Same importer pattern as California |
+| B‑50 | More official broker registries (Vermont, Texas, Oregon) | P2 | ⛔ no download | Today they are interactive search forms only. Vermont must publish a downloadable list from 1 Jan 2027 (H.211): add it then with the California importer pattern |
 | B‑51 | Free transactional email (e.g. Brevo free plan or a Gmail app password) for real sign-up codes and sending | P0 before public users | ⏳ | Until then, codes are shown on screen (test only) and requests are sent by the user |
+| B‑52 | Internet Archive (Wayback) check on each finding: show archived copies and guide exclusion requests | P2 | ⏳ | Availability API is free and key-less |
+| B‑53 | Wikipedia-specific guidance (talk page / OTRS-VRT process) instead of generic removal wording | P2 | ⏳ | Wikipedia findings are categorised "other" today |
+| B‑54 | Live check of GitHub lookups and Wikipedia from the deployed site | P1 | ⏳ | Blocked or throttled from the build sandbox; adapters tested with recorded shapes |
 | B‑47 | Account suspension flag and an admin endpoint (today: lock plus session revoke via SQL; see the runbook §3.5) | P1 before launch | ⏳ | |

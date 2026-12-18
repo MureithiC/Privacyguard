@@ -73,3 +73,6 @@ International transfers: HIBP (Australia: no EU adequacy decision, so SCCs are n
 | CTO | _pending_ | | |
 | Counsel (EU/UK) | _pending_ | | |
 | Counsel (Kenya) | _pending_ | | |
+
+## Addendum (December 2026): free discovery sources
+Scans send identifiers to these free public services, each only what it needs: Gravatar (SHA-256 hash of a verified email), GitHub, GitLab, Bluesky, Mastodon (the username or handle), Stack Exchange, Hacker News Search, Wikipedia (names and usernames as exact phrases), GDELT (names), XposedOrNot (verified email). Emails and phone numbers are never sent to public search engines. Request URLs are not logged. Each service's privacy terms should be reviewed and listed in the privacy notice before public launch.

@@ -36,7 +36,7 @@ from app.modules.discovery.analysis import (
     registrable_domain,
     score,
 )
-from app.providers.registry import get_search_providers
+from app.providers.registry import get_lookup_providers, get_search_providers
 from app.providers.search.base import RawResult
 
 logger = logging.getLogger("privacyguard.discovery")
@@ -130,7 +130,7 @@ def ingest_result(
     canon = canonical_url(r.url)
     domain = registrable_domain(canon)
     category = classify(domain, r.title, r.snippet, r.kind, r.extra.get("category_hint"))
-    m = score(idents, r.title, r.snippet, category)
+    m = score(idents, r.title, r.snippet, category, r.extra.get("matched_by_ids"))
     if not m.matched_ids:
         return None, False  # nothing of the user's appears: not a finding
     cipher = get_cipher()
@@ -226,6 +226,24 @@ def run_scan(db: Session, job: ScanJob) -> ScanJob:
                 else:
                     job.findings_updated += 1
         db.commit()
+    # Exact-identifier lookups on public profile services.
+    for lp in get_lookup_providers():
+        try:
+            results = lp.lookup(idents)
+        except ProviderError as exc:
+            errors.append({"provider": lp.code, "error": exc.message})
+            continue
+        for r in results:
+            job.results_seen += 1
+            key = canonical_url(r.url)
+            if key in seen_urls:
+                continue
+            seen_urls.add(key)
+            finding, is_new = ingest_result(db, profile, job, r, idents)
+            if finding is not None:
+                job.findings_new += is_new
+                job.findings_updated += not is_new
+        db.commit()
     job.provider_errors = errors
     job.status = ScanStatus.partial if errors and job.results_seen else ScanStatus.failed if errors else ScanStatus.completed
     job.finished_at = now()
@@ -252,7 +270,7 @@ def _demo_context(idents: list[IdentifierValue]) -> dict:
 
 
 def start_scan(db: Session, owner_id: uuid.UUID, profile: IdentityProfile, scope: list[str], trigger: str = "manual") -> ScanJob:
-    if not get_search_providers():
+    if not get_search_providers() and not get_lookup_providers():
         raise AppError("No discovery provider is configured.", code="no_provider")
     job = ScanJob(owner_id=owner_id, profile_id=profile.id, scope=scope, trigger=trigger)
     db.add(job)

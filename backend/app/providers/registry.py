@@ -46,6 +46,25 @@ def _gdelt():
 
 
 @lru_cache
+def _public_source(code: str):
+    """One shared instance per free public source, so its cache and budget are reused across scans."""
+    from app.providers.lookup.profiles import ALL
+    from app.providers.search.community import HackerNewsSearch, WikipediaSearch
+
+    if code == "hackernews":
+        return HackerNewsSearch()
+    if code == "wikipedia":
+        return WikipediaSearch(lang=get_settings().wikipedia_lang)
+    return ALL[code]() if code in ALL else None
+
+
+def get_lookup_providers() -> list:
+    if "lookup" in _overrides:
+        return _overrides["lookup"]  # type: ignore[return-value]
+    return [p for p in (_public_source(c) for c in get_settings().lookup_providers) if p is not None]
+
+
+@lru_cache
 def _xposedornot():
     """One shared instance so its per-email cache and catalogue cache are reused."""
     from app.providers.breach.xposedornot import XposedOrNotProvider
@@ -66,6 +85,8 @@ def get_search_providers(context: dict | None = None) -> list[SearchProvider]:
             providers.append(BraveSearchProvider(s.brave_api_key))
         elif code == "gdelt":
             providers.append(_gdelt())
+        elif code in ("hackernews", "wikipedia"):
+            providers.append(_public_source(code))
         elif code == "demo":
             from app.providers.search.demo import DemoSearchProvider
 

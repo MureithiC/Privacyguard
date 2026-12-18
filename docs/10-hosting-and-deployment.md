@@ -138,8 +138,16 @@ Live, free, no-key data sources (`SEARCH_PROVIDERS` / `BREACH_PROVIDERS` = `["fr
 |---|---|---|
 | XposedOrNot | Email breach checks | About 100 checks a day per server IP; PrivacyGuard caps at 90 (`XON_DAILY_BUDGET`) and caches 12 h. Credit shown on every page. Its terms ask that the data not be sold or monetised: keep the service free, or move to a paid plan. |
 | GDELT DOC 2.0 | News and online mentions | Last ~3 months; one request every 5 s |
+| Hacker News Search (Algolia) | Forum mentions of your name or username | Budget 500/hour |
+| Wikipedia (MediaWiki API) | Encyclopedia mentions of your full name | Budget 300/hour; Wikimedia requires a descriptive User-Agent, which includes your site address (`PUBLIC_WEB_URL`). Language: `WIKIPEDIA_LANG` (default `en`) |
+| Gravatar | Public profile linked to your email (only a SHA-256 hash is sent) | ~100/hour per server IP; budget 90 |
+| GitHub, GitLab | Public developer profile for your username | GitHub 60/hour per IP (budget 50) |
+| Bluesky, Mastodon | Public social profile for your handle (`name`, `name.bsky.social`, `@name@instance`) | Custom Mastodon instances go through the SSRF guard |
+| Stack Exchange | Stack Overflow profile with exactly your name or username | 300/day per IP; budget 250 |
 | California Data Broker Registry | Data broker directory and official privacy contacts | Re-imported on every start (background, failure-tolerant) |
 | Pwned Passwords | Password check (in the browser, k-anonymity) | None |
+
+Every source has its own budget below the provider's limit, caches answers for 6–12 hours, and a busy or failing source only marks the scan "partial". Emails and phone numbers are never sent to public search engines; profile lookups send only the exact identifier (Gravatar: a hash).
 
 If you later add `BRAVE_API_KEY` or `HIBP_API_KEY`, those services switch on automatically.
 
