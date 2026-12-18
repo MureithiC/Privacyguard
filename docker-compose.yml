@@ -1,0 +1,64 @@
+# Local, demo-mode stack: synthetic providers, Mailpit catches all email (http://localhost:8025).
+# Not a production deployment; see docs/10-hosting-and-deployment.md.
+x-backend: &backend
+  build: ./backend
+  env_file: ./backend/.env.example
+  environment:
+    DATABASE_URL: postgresql+psycopg://privacyguard:privacyguard@postgres:5432/privacyguard
+    REDIS_URL: redis://redis:6379/0
+    TASKS_EAGER: "false"
+    EMAIL_BACKEND: smtp
+    SMTP_HOST: mailpit
+    SMTP_PORT: "1025"
+    QUICK_CHECK_PER_HOUR: ${QUICK_CHECK_PER_HOUR:-5}
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: privacyguard, POSTGRES_PASSWORD: privacyguard, POSTGRES_DB: privacyguard }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "privacyguard"], interval: 3s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8025:8025"]
+
+  migrate:
+    <<: *backend
+    healthcheck: { disable: true }
+    command: sh -c "alembic upgrade head && python -m app.seed --demo"
+    restart: "no"
+
+  api:
+    <<: *backend
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *backend
+    healthcheck: { disable: true }
+    command: celery -A app.worker.celery_app:celery worker --loglevel=INFO --concurrency=2
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  beat:
+    <<: *backend
+    healthcheck: { disable: true }
+    command: celery -A app.worker.celery_app:celery beat --loglevel=INFO --schedule=/tmp/celerybeat-schedule
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ./frontend, args: { BACKEND_URL: "http://api:8000" } }
+    ports: ["3000:3000"]
+    depends_on: [api]
+
+volumes:
+  pgdata:

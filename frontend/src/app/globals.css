@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-ink: #0f1b2d;
+  --color-ink-soft: #334155;
+  --color-muted: #5b6573;
+  --color-line: #e2e6eb;
+  --color-canvas: #f5f7f9;
+  --color-surface: #ffffff;
+
+  --color-brand-50: #ecf7f5;
+  --color-brand-100: #d2ede8;
+  --color-brand-500: #12867b;
+  --color-brand-600: #0d6e66;
+  --color-brand-700: #0a5650;
+  --color-brand-900: #063632;
+
+  --color-ok-50: #ecfdf3;
+  --color-ok-700: #067647;
+  --color-warn-50: #fffaeb;
+  --color-warn-700: #b54708;
+  --color-danger-50: #fef3f2;
+  --color-danger-700: #b42318;
+  --color-info-50: #eff8ff;
+  --color-info-700: #175cd3;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  body { @apply bg-canvas text-ink antialiased; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-600; }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+}
+
+@layer components {
+  .card { @apply rounded-xl border border-line bg-surface; }
+  .input {
+    @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink placeholder:text-muted/70
+      focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none;
+  }
+  .label { @apply mb-1 block text-sm font-medium text-ink-soft; }
+  .link { @apply font-medium text-brand-700 underline-offset-2 hover:underline; }
+}
