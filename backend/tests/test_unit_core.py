@@ -261,3 +261,13 @@ def test_production_refuses_demo_codes_and_weak_bare_keys():
     with pytest.raises(ValueError, match="32-byte"):
         Settings(environment="production", data_encryption_keys="short", fingerprint_key=FP, secret_key="x" * 40,
                  search_providers=["brave"], breach_providers=["hibp"], cookie_secure=True, email_backend="smtp")
+
+
+def test_auto_providers_use_real_services_only_when_keys_are_set():
+    s = Settings(environment="staging", search_providers=["auto"], breach_providers=["auto"])
+    assert s.search_providers == ["demo"] and s.breach_providers == ["demo"]
+    s = Settings(environment="staging", search_providers=["auto"], breach_providers=["auto"], brave_api_key="b", hibp_api_key="h")
+    assert s.search_providers == ["brave"] and s.breach_providers == ["hibp"]
+    with pytest.raises(ValueError, match="demo providers"):  # production never falls back to demo
+        Settings(environment="production", data_encryption_keys=f"k1:{K1}", fingerprint_key=FP, secret_key="x" * 40,
+                 search_providers=["auto"], breach_providers=["auto"], brave_api_key="b", cookie_secure=True, email_backend="smtp")

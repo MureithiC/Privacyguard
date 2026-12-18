@@ -88,6 +88,12 @@ class Settings(BaseSettings):
             self.data_encryption_keys = "k1:" + _key_material(self.data_encryption_keys, strict=self.is_production)
         if not self.is_production:
             self.fingerprint_key = _key_material(self.fingerprint_key, strict=False)
+        # "auto": use the real provider when its API key is set, otherwise the labelled demo provider
+        # (which production refuses), so a test deployment goes live just by adding the key.
+        if self.search_providers == ["auto"]:
+            self.search_providers = ["brave"] if self.brave_api_key else ["demo"]
+        if self.breach_providers == ["auto"]:
+            self.breach_providers = ["hibp"] if self.hibp_api_key else ["demo"]
         return self
 
     @model_validator(mode="after")
