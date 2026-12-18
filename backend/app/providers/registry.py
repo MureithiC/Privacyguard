@@ -38,6 +38,22 @@ def _guard_demo(provider) -> None:
         raise DemoProviderInProduction(f"Demo provider {provider.code!r} cannot run in production")
 
 
+@lru_cache
+def _gdelt():
+    from app.providers.search.gdelt import GdeltNewsProvider
+
+    return GdeltNewsProvider()
+
+
+@lru_cache
+def _xposedornot():
+    """One shared instance so its per-email cache and catalogue cache are reused."""
+    from app.providers.breach.xposedornot import XposedOrNotProvider
+
+    s = get_settings()
+    return XposedOrNotProvider(daily_budget=s.xon_daily_budget, user_agent=s.hibp_user_agent)
+
+
 def get_search_providers(context: dict | None = None) -> list[SearchProvider]:
     if "search" in _overrides:
         return _overrides["search"]  # type: ignore[return-value]
@@ -48,6 +64,8 @@ def get_search_providers(context: dict | None = None) -> list[SearchProvider]:
             from app.providers.search.brave import BraveSearchProvider
 
             providers.append(BraveSearchProvider(s.brave_api_key))
+        elif code == "gdelt":
+            providers.append(_gdelt())
         elif code == "demo":
             from app.providers.search.demo import DemoSearchProvider
 
@@ -66,6 +84,8 @@ def get_breach_provider() -> BreachProvider | None:
             from app.providers.breach.hibp import HibpProvider
 
             p = HibpProvider(s.hibp_api_key, s.hibp_user_agent, s.hibp_rate_per_minute)
+        elif code == "xposedornot":
+            p = _xposedornot()
         elif code == "demo":
             from app.providers.breach.demo import DemoBreachProvider
 

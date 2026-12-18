@@ -45,3 +45,14 @@ export function useResource<T = any>(path: string | null, query?: Record<string,
 export function useProfiles() {
   return useResource<any[]>("/profiles");
 }
+
+let metaPromise: Promise<any> | null = null;
+/** Public service info (/meta): data sources in use, their credits, and whether everything is free. Fetched once per page load. */
+export function useMeta() {
+  const [meta, setMeta] = useState<any>(null);
+  useEffect(() => {
+    metaPromise ??= api("/meta").then((r) => r.data).catch(() => { metaPromise = null; return null; });
+    metaPromise.then(setMeta);
+  }, []);
+  return meta;
+}

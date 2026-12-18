@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { cloneElement, forwardRef, isValidElement, useEffect, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { cloneElement, forwardRef, isValidElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import type { Tone } from "@/lib/format";
 
 const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -156,6 +156,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
 
 export function Modal({ open, onClose, title, children, footer }: { open: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -163,9 +164,9 @@ export function Modal({ open, onClose, title, children, footer }: { open: boolea
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} className="m-auto w-[min(92vw,40rem)] rounded-xl border border-line p-0 shadow-xl backdrop:bg-ink/40" aria-labelledby="modal-title">
+    <dialog ref={ref} onClose={onClose} className="m-auto w-[min(92vw,40rem)] rounded-xl border border-line p-0 shadow-xl backdrop:bg-ink/40" aria-labelledby={titleId}>
       <div className="border-b border-line px-5 py-4">
-        <h2 id="modal-title" className="text-base font-semibold">
+        <h2 id={titleId} className="text-base font-semibold">
           {title}
         </h2>
       </div>

@@ -47,7 +47,17 @@ def seed_plans(db: Session) -> None:
     db.flush()
 
 
+# ALL_FREE (default): every user gets every feature at no charge. The limits below are fair-use limits that keep
+# the free data sources (XposedOrNot, GDELT) and the sending reputation healthy, not paywalls.
+FREE_FOR_ALL = {"profiles": 5, "scans_per_month": 30, "requests_per_month": 200, "min_monitor_hours": 24,
+                "monitored_emails": 10, "news": True, "auto_follow_up": True}  # fmt: skip
+
+
 def entitlements(db: Session, user: User) -> dict:
+    from app.core.config import get_settings
+
+    if get_settings().all_free:
+        return FREE_FOR_ALL
     plan = db.get(SubscriptionPlan, user.plan_code)
     return plan.entitlements if plan else PLANS[0]["entitlements"]
 

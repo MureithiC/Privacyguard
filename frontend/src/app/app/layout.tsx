@@ -1,5 +1,6 @@
 "use client";
 
+import { Credits } from "@/components/credits";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -11,6 +12,7 @@ const NAV: { href: string; label: string; icon: string; section?: string }[] = [
   { href: "/app", label: "Overview", icon: "M3 12l9-8 9 8M5 10v10h5v-6h4v6h5V10" },
   { href: "/app/identity", label: "My Identity", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 9a7 7 0 0 1 14 0" },
   { href: "/app/footprint", label: "Digital Footprint", icon: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm10 17-4.35-4.35", section: "Find & remove" },
+  { href: "/app/brokers", label: "Data Brokers", icon: "M4 7h16M4 12h16M4 17h10M18 15l2 2-2 2" },
   { href: "/app/news", label: "News & Mentions", icon: "M4 5h13v14H6a2 2 0 0 1-2-2V5Zm13 4h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5" },
   { href: "/app/requests", label: "Removal Requests", icon: "M4 4h16v12H5.2L4 17.5V4Zm4 5h8M8 12h5" },
   { href: "/app/breaches", label: "Breach Monitoring", icon: "M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6L12 3Zm0 6v4m0 3h.01", section: "Protect" },
@@ -18,7 +20,7 @@ const NAV: { href: string; label: string; icon: string; section?: string }[] = [
   { href: "/app/monitoring", label: "Monitoring Settings", icon: "M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" },
   { href: "/app/privacy", label: "Privacy Settings", icon: "M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2Zm10-10V7a4 4 0 0 0-8 0v4", section: "Account" },
   { href: "/app/security", label: "Account Security", icon: "M15 7a2 2 0 0 1 2 2m4 0a6 6 0 0 1-7.7 5.7L11 17H9v2H7v2H4a1 1 0 0 1-1-1v-2.6a1 1 0 0 1 .3-.7l6-6A6 6 0 1 1 21 9Z" },
-  { href: "/app/billing", label: "Subscription & Billing", icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3Z" },
+  { href: "/app/billing", label: "Plan", icon: "M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3Z" },
 ];
 
 function Icon({ d }: { d: string }) {
@@ -133,6 +135,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
           )}
           <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
             {children}
+            <Credits className="mt-10 border-t border-line pt-4 text-xs text-muted" />
           </main>
         </div>
       </div>

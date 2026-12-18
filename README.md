@@ -33,8 +33,9 @@ For development without Docker, see the hosting guide §6.
 
 ## Tests (last run 2026-12-18)
 
-* Backend: **89 passed** (`cd backend && pytest`), ruff clean, bandit clean, pip-audit clean, `alembic check` clean.
-* Browser E2E (Playwright): **4 passed** against the dev servers, the Docker Compose stack and the single-container demo image.
+* Backend: **105 passed** (`cd backend && pytest`), ruff clean, bandit clean, pip-audit clean, `alembic check` clean.
+* Browser E2E (Playwright): **4 passed** against the dev servers, the Docker Compose stack and the single-container Render image.
+* Live free sources checked from the Render image: XposedOrNot breach data and the California Data Broker Registry import (602 brokers). GDELT could not be reached from the build sandbox and is verified on the first live scan.
 
 ## Not yet implemented (see `docs/08-backlog.md`)
 
@@ -49,4 +50,4 @@ Outside engineering:
 
 * Legal content needs counsel review.
 * The real contact registry must be populated by reviewers.
-* HIBP and search API keys are needed.
+* No paid API keys are needed: the test site uses free sources (XposedOrNot, GDELT, the California Data Broker Registry, Pwned Passwords). A free email account is needed before real users (B-51).

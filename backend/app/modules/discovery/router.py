@@ -31,7 +31,7 @@ from app.modules.audit.service import audit
 from app.modules.billing.service import enforce
 from app.modules.common import paginate
 from app.modules.discovery.analysis import assess_eligibility
-from app.modules.discovery.service import start_scan
+from app.modules.discovery.service import EXPOSURE_CHOICES, add_user_reported, start_scan
 from app.modules.identity.router import get_profile
 from app.modules.news.service import ASSESSMENTS, GUIDANCE, set_user_assessment
 
@@ -41,6 +41,13 @@ router = APIRouter(tags=["discovery"])
 class ScanIn(BaseModel):
     profile_id: uuid.UUID
     scope: list[Literal["web", "news"]] = Field(default_factory=lambda: ["web", "news"], min_length=1)
+
+
+class ManualFindingIn(BaseModel):
+    profile_id: uuid.UUID
+    url: str = Field(min_length=10, max_length=2000)
+    title: str | None = Field(default=None, max_length=300)
+    exposed_types: list[str] = Field(default_factory=lambda: ["full_name"], max_length=len(EXPOSURE_CHOICES))
 
 
 class NoteIn(BaseModel):
@@ -185,6 +192,22 @@ def _set_status(db: Session, f: ExposureFinding, status: FindingStatus) -> None:
         m = db.scalar(select(NewsMention).where(NewsMention.finding_id == f.id))
         if m and status != FindingStatus.rejected:
             f.eligibility = {**f.eligibility, "suggested_types": m.available_actions, "reason": GUIDANCE[m.assessment]}
+
+
+@router.post("/findings/manual", status_code=201)
+def add_manual_finding(body: ManualFindingIn, request: Request, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    """Add a page you found yourself (any site, including ones our sources don't cover)."""
+    get_rate_limiter().check(f"manual-finding:{user.id}", 30, 3600, "You've added a lot of pages. Please try again later.")
+    profile = get_profile(db, user, body.profile_id)
+    try:
+        f, _ = add_user_reported(db, profile, body.url.strip(), body.title, body.exposed_types)
+    except ValueError as exc:
+        if str(exc) == "unknown_host":
+            raise AppError("We couldn't find that website. Check the address and try again.", code="unknown_host") from None
+        raise AppError("Enter a full public web address starting with https://", code="invalid_url") from None
+    audit(db, "finding.manual_add", user.id, "exposure_finding", f.id, request)
+    db.commit()
+    return {"data": finding_out(f)}
 
 
 @router.post("/findings/{finding_id}/confirm")

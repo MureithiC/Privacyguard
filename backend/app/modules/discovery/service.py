@@ -89,13 +89,18 @@ def plan_queries(idents: list[IdentifierValue], scope: list[str]) -> list[Planne
             q.append(PlannedQuery(f'"{u}"', "web"))
     if "news" in scope:
         for n in names[:2]:
-            q.append(PlannedQuery(f'"{n}"' + (f' "{employer}"' if employer else ""), "news"))
+            q.append(PlannedQuery(f'"{n}"', "news"))
+            if employer:
+                q.append(PlannedQuery(f'"{n}" "{employer}"', "news"))
     seen, unique = set(), []
     for item in q:
         if (item.text, item.kind) not in seen:
             seen.add((item.text, item.kind))
             unique.append(item)
-    return unique[:MAX_QUERIES]
+    # Keep room for news queries so web queries cannot crowd them out.
+    news = [x for x in unique if x.kind == "news"][:4]
+    web = [x for x in unique if x.kind != "news"][: MAX_QUERIES - len(news)]
+    return web + news
 
 
 def _org_for_domain(db: Session, domain: str, category: ContentCategory, site_name: str | None, is_demo: bool) -> Organisation:
@@ -257,3 +262,55 @@ def start_scan(db: Session, owner_id: uuid.UUID, profile: IdentityProfile, scope
     dispatch("run_scan", str(job.id))
     db.refresh(job)
     return job
+
+
+EXPOSURE_CHOICES = ("full_name", "email", "phone", "address", "location", "username", "date_of_birth", "photo",
+                    "relatives", "employer", "other")  # fmt: skip
+
+
+def add_user_reported(db: Session, profile: IdentityProfile, url: str, title: str | None, exposed_types: list[str],
+                      category_hint: str | None = None, check_host: bool = True) -> tuple[ExposureFinding, bool]:
+    """A page the user found themselves (or a data broker they chose from the registry directory).
+
+    The user asserts it is about them, so it is created as confirmed. Nothing is fetched now; scheduled re-checks
+    fetch it later through the SSRF guard to verify removal."""
+    from app.modules.monitoring.service import UnsafeUrl, assert_public_url
+
+    if not url.startswith(("http://", "https://")):
+        raise ValueError("invalid_url")
+    canon = canonical_url(url)
+    if check_host:  # registry domains skip this; every later fetch re-checks through the SSRF guard anyway
+        try:
+            assert_public_url(canon)
+        except UnsafeUrl as exc:
+            raise ValueError("unknown_host" if str(exc) == "host does not resolve" else "invalid_url") from exc
+    domain = registrable_domain(canon)
+    cipher = get_cipher()
+    url_fp = cipher.fingerprint("url", canon)
+    existing = db.scalar(select(ExposureFinding).where(ExposureFinding.profile_id == profile.id, ExposureFinding.url_fp == url_fp))
+    if existing:
+        if existing.status in (FindingStatus.new, FindingStatus.rejected):
+            existing.status = FindingStatus.confirmed
+            existing.eligibility, existing.recommended_action = assess_eligibility(existing.category, existing.confidence_band, "confirmed")
+        return existing, False
+    org = db.scalar(select(Organisation).where(Organisation.primary_domain == domain))
+    hint = category_hint or (org.category.value if org and org.category != ContentCategory.other else None)
+    category = classify(domain, title, None, "web", hint)
+    if org is None:
+        org = _org_for_domain(db, domain, category, None, False)
+    names = [i.id for i in usable_identifiers(db, profile) if i.type in NAME_TYPES]
+    ts = now()
+    f = ExposureFinding(
+        owner_id=profile.owner_id, profile_id=profile.id, organisation_id=org.id, provider_code="user",
+        kind=FindingKind.web, source_url=canon, url_fp=url_fp, domain=domain, site_name=org.name, category=category,
+        first_seen_at=ts, last_seen_at=ts, confidence=1.0, confidence_band="strong", is_demo=org.is_demo,
+        status=FindingStatus.confirmed, title=(title or f"Your information on {org.name}")[:500],
+        exposed_types=[t for t in exposed_types if t in EXPOSURE_CHOICES] or ["full_name"],
+        matched_identifier_ids=names, match_reasons=["You added this page yourself."],
+    )  # fmt: skip
+    f.exposure_fp = _exposure_fp(profile.owner_id, [], [t for t in f.exposed_types if t not in ("full_name", "alias")])
+    f.eligibility, f.recommended_action = assess_eligibility(category, "strong", "confirmed")
+    db.add(f)
+    db.flush()
+    db.add(MonitoredSource(finding_id=f.id, owner_id=profile.owner_id, url=canon, next_check_at=ts))
+    return f, True

@@ -11,6 +11,7 @@ os.environ.update({
     "SEARCH_PROVIDERS": '["demo"]',
     "BREACH_PROVIDERS": '["demo"]',
     "TASKS_EAGER": "true",
+    "ALL_FREE": "false",  # paid-plan limits stay under test; all-free mode has its own test
     "QUICK_CHECK_PER_HOUR": "1000",
     "REDIS_URL": "",
 })  # fmt: skip

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { AddPageButton } from "@/components/add-page";
 import { RequestRemovalButton } from "@/components/request-removal";
 import { Alert, Badge, Button, ConfidenceMeter, DemoBadge, EmptyState, PageHeader, Pagination, Spinner } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
@@ -66,9 +67,12 @@ function FootprintInner({ kind, title, description }: { kind?: "news"; title: st
         title={title}
         description={description}
         actions={
-          <Button onClick={runScan} loading={scanning}>
-            {scanning ? "Scanning…" : "Run a scan"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {kind !== "news" && <AddPageButton profileId={profiles?.[0]?.id} />}
+            <Button onClick={runScan} loading={scanning}>
+              {scanning ? "Scanning…" : "Run a scan"}
+            </Button>
+          </div>
         }
       />
       {scanMsg && (

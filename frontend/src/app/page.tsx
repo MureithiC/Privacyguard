@@ -3,18 +3,20 @@ import { PublicShell } from "@/components/public-shell";
 import { QuickCheck } from "@/components/quick-check";
 
 const STEPS = [
-  { n: "1", t: "Find", d: "We search people-search sites, data brokers, news, forums and breach databases for your details." },
+  { n: "1", t: "Find", d: "We check breach databases and news, list the registered data brokers that may hold your data, and track pages you find yourself." },
   { n: "2", t: "Review", d: "You confirm which results are really you. A shared name alone is never treated as a match." },
   { n: "3", t: "Request removal", d: "One click drafts a request under the law that applies to you. You read it, approve it, and we send it." },
   { n: "4", t: "Track & verify", d: "We track deadlines, re-check the page, and only mark it removed when it's actually gone." },
   { n: "5", t: "Monitor", d: "We keep watching, and alert you if your data reappears or shows up in a new breach." },
 ];
 
-const PLANS = [
-  { name: "Free", price: "$0", per: "", items: ["Unlimited quick checks", "1 full scan per month", "3 removal requests per month", "Breach alerts for 1 email"] },
-  { name: "Personal", price: "$7", per: "/mo", items: ["Monthly scans, weekly checks", "25 removal requests per month", "Automatic follow-ups", "Monitor 5 emails"], featured: true },
-  { name: "Premium", price: "$14", per: "/mo", items: ["Daily monitoring", "Unlimited removal requests", "News & mentions", "Monitor 20 emails"] },
-  { name: "Family", price: "$24", per: "/mo", items: ["Up to 5 people", "Everything in Premium", "Recorded authority for each person", "Monitor 50 emails"] },
+const FREE_ITEMS = [
+  "Quick checks without an account",
+  "Full scans of breach databases and news",
+  "Removal requests to registered data brokers and any site you find",
+  "Deadline tracking, follow-ups and re-checks",
+  "Breach alerts for up to 10 emails",
+  "Up to 5 people you're authorised to act for",
 ];
 
 const LAWS = ["GDPR (EU)", "UK GDPR", "Kenya DPA 2019", "CCPA/CPRA (California)", "LGPD (Brazil)", "PIPEDA & Québec Law 25", "Australia Privacy Act"];
@@ -90,26 +92,20 @@ export default function Home() {
       </section>
 
       <section id="pricing" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6" aria-labelledby="pricing-h">
-        <h2 id="pricing-h" className="text-2xl font-semibold tracking-tight">Plans</h2>
-        <p className="mt-2 text-sm text-muted">Prices in USD; shown in your local currency at checkout.</p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((p) => (
-            <div key={p.name} className={`card flex flex-col p-5 ${p.featured ? "ring-2 ring-brand-600" : ""}`}>
-              <p className="font-semibold">{p.name}</p>
-              <p className="mt-2 text-3xl font-semibold tabular-nums">
-                {p.price}
-                <span className="text-sm font-normal text-muted">{p.per}</span>
-              </p>
-              <ul className="mt-4 flex-1 space-y-2 text-sm text-ink-soft">
-                {p.items.map((i) => (
-                  <li key={i} className="flex gap-2"><Check />{i}</li>
-                ))}
-              </ul>
-              <Link href="/register" className={`mt-5 rounded-lg px-4 py-2 text-center text-sm font-semibold ${p.featured ? "bg-brand-600 text-white hover:bg-brand-700" : "border border-line hover:bg-canvas"}`}>
-                {p.name === "Free" ? "Start free" : `Choose ${p.name}`}
-              </Link>
-            </div>
-          ))}
+        <h2 id="pricing-h" className="text-2xl font-semibold tracking-tight">Free for everyone</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted">
+          No subscription, no card, no paid tier. Fair-use limits keep the free data sources we rely on available for everyone.
+        </p>
+        <div className="card mt-8 max-w-2xl p-6 ring-2 ring-brand-600">
+          <p className="text-3xl font-semibold tabular-nums">$0</p>
+          <ul className="mt-4 grid gap-2 text-sm text-ink-soft sm:grid-cols-2">
+            {FREE_ITEMS.map((i) => (
+              <li key={i} className="flex gap-2"><Check />{i}</li>
+            ))}
+          </ul>
+          <Link href="/register" className="mt-6 inline-block rounded-lg bg-brand-600 px-4 py-2 text-center text-sm font-semibold text-white hover:bg-brand-700">
+            Create a free account
+          </Link>
         </div>
       </section>
     </PublicShell>

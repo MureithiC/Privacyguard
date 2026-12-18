@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 request_id_var: contextvars.ContextVar[str | None] = contextvars.ContextVar("request_id", default=None)
 
 _EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_EMAIL_URLENC = re.compile(r"[A-Za-z0-9._%+\-]+%40[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", re.I)
 _PHONE = re.compile(r"(?<![\w])\+?\d[\d\s().\-]{7,}\d(?![\w])")
 _SENSITIVE_KEYS = re.compile(r"pass(word)?|secret|token|authorization|cookie|api[_-]?key|otp|code|value", re.I)
 _KV = re.compile(r"(?i)\b(password|passwd|secret|token|api[_-]?key|authorization)\b\s*[=:]\s*\S+")
@@ -21,6 +22,7 @@ REDACTED = "[REDACTED]"
 
 def redact_text(text: str) -> str:
     text = _KV.sub(lambda m: f"{m.group(1)}={REDACTED}", text)
+    text = _EMAIL_URLENC.sub("[EMAIL]", text)
     text = _EMAIL.sub("[EMAIL]", text)
     return _PHONE.sub("[PHONE]", text)
 
@@ -59,7 +61,8 @@ def configure_logging(level: str = "INFO") -> None:
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level)
-    for noisy in ("uvicorn.access",):
+    # HTTP client libraries log full request URLs, whose query strings carry the names and emails being checked.
+    for noisy in ("uvicorn.access", "httpx", "httpcore"):
         logging.getLogger(noisy).setLevel("WARNING")
 
 

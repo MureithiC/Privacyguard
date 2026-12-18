@@ -75,6 +75,7 @@ def create_app() -> FastAPI:
     from app.modules.auth.router import router as auth
     from app.modules.billing.router import router as billing
     from app.modules.breach.router import router as breach
+    from app.modules.brokers.router import router as brokers
     from app.modules.discovery.router import router as discovery
     from app.modules.identity.router import router as identity
     from app.modules.legal.router import router as legal
@@ -83,7 +84,7 @@ def create_app() -> FastAPI:
     from app.modules.removal.router import router as removal
     from app.modules.settings.router import router as settings_router
 
-    for r in (quickcheck, auth, identity, discovery, removal, breach, alerts, monitoring, legal, settings_router, billing,
+    for r in (quickcheck, auth, identity, discovery, brokers, removal, breach, alerts, monitoring, legal, settings_router, billing,
               dashboard_router.router):  # fmt: skip
         app.include_router(r, prefix=settings.api_prefix)
 
@@ -107,10 +108,19 @@ def create_app() -> FastAPI:
         from app.providers.registry import get_breach_provider, get_search_providers
 
         bp = get_breach_provider()
+        sps = get_search_providers()
+        # Credits required or requested by free data sources, shown wherever their data appears.
+        credits = {"xposedornot": {"name": "XposedOrNot", "url": "https://xposedornot.com", "for": "breach data"},
+                   "gdelt": {"name": "The GDELT Project", "url": "https://www.gdeltproject.org", "for": "news search"},
+                   "hibp": {"name": "Have I Been Pwned", "url": "https://haveibeenpwned.com", "for": "breach data"},
+                   "brave": {"name": "Brave Search", "url": "https://brave.com/search/api/", "for": "web search"}}
+        used = [p.code for p in sps] + ([bp.code] if bp else [])
         return {"data": {
             "environment": settings.environment,
-            "search_providers": [{"code": p.code, "demo": p.is_demo} for p in get_search_providers()],
+            "search_providers": [{"code": p.code, "demo": p.is_demo} for p in sps],
             "breach_provider": {"code": bp.code, "demo": bp.is_demo} if bp else None,
+            "attributions": [credits[c] for c in used if c in credits],
+            "all_free": settings.all_free,
         }}  # fmt: skip
 
     return app

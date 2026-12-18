@@ -47,6 +47,8 @@ class Settings(BaseSettings):
     hibp_api_key: str | None = None
     hibp_user_agent: str = "PrivacyGuard-Monitor"
     hibp_rate_per_minute: int = 10
+    # XposedOrNot free API allows 100 breach-analytics calls per day per IP; keep headroom.
+    xon_daily_budget: int = 90
 
     email_backend: Literal["console", "smtp", "memory"] = "console"
     smtp_host: str = "localhost"
@@ -70,6 +72,8 @@ class Settings(BaseSettings):
     # Public demo only: verification codes are returned in the API response and shown on screen, so a demo
     # can be tried without an email service. Refused in production.
     demo_show_codes: bool = False
+    # Every feature free for every user (fair-use limits only). Paid plans remain in code for later.
+    all_free: bool = True
 
     url_recheck_user_agent: str = "PrivacyGuardVerifier/1.0 (+https://privacyguard.example/bot)"
 
@@ -90,6 +94,12 @@ class Settings(BaseSettings):
             self.fingerprint_key = _key_material(self.fingerprint_key, strict=False)
         # "auto": use the real provider when its API key is set, otherwise the labelled demo provider
         # (which production refuses), so a test deployment goes live just by adding the key.
+        # "free": only free, key-less official sources (GDELT news, XposedOrNot breaches), plus Brave or HIBP
+        # if a key is ever added.
+        if self.search_providers == ["free"]:
+            self.search_providers = ["gdelt"] + (["brave"] if self.brave_api_key else [])
+        if self.breach_providers == ["free"]:
+            self.breach_providers = ["hibp"] if self.hibp_api_key else ["xposedornot"]
         if self.search_providers == ["auto"]:
             self.search_providers = ["brave"] if self.brave_api_key else ["demo"]
         if self.breach_providers == ["auto"]:

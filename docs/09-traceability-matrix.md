@@ -1,8 +1,8 @@
 # 09 · Requirements traceability matrix
 
-Results are from runs executed on 2026‑12‑18. **Backend: 89 tests, 0 failures** (pytest with PostgreSQL 16). **Browser E2E: 4 of 4 passed** against the Docker Compose stack (separate Celery worker and beat, SMTP to Mailpit). They also pass against the single-process dev stack.
+Results are from runs executed on 2026‑12‑18. **Backend: 105 tests, 0 failures** (pytest with PostgreSQL 16). **Browser E2E: 4 of 4 passed** against the Docker Compose stack (separate Celery worker and beat, SMTP to Mailpit). They also pass against the single-process dev stack.
 
-Test files: `U` = `backend/tests/test_unit_core.py`, `A` = `test_auth_identity.py`, `F` = `test_flows.py`, `E2E` = `frontend/e2e/journey.spec.ts`.
+Test files: `U` = `backend/tests/test_unit_core.py`, `A` = `test_auth_identity.py`, `F` = `test_flows.py`, `FS` = `test_free_sources.py`, `E2E` = `frontend/e2e/journey.spec.ts`.
 
 Status: ✅ implemented and verified by an automated test · 🟡 implemented, partly verified, or a known gap · ⏳ not implemented.
 
@@ -72,7 +72,7 @@ Status: ✅ implemented and verified by an automated test · 🟡 implemented, p
 | FR-LEGAL-3 | Never over-assert | same | U `test_australia_has_no_general_erasure_right`, `test_no_applicable_law_falls_back_to_generic` | ✅ |
 | FR-LEGAL-4 | Disclaimer | same | F full flow (response contains disclaimer) | ✅ |
 | FR-LEGAL-5 | Templates as data, versioned | `legal/templates.py` | U `test_reseeding_publishes_changed_template_wording`; full flow renders one and checks no internal guidance leaks into the letter | ✅ |
-| FR-BR-1 | HIBP adapter | `providers/breach/hibp.py` | Demo-provider tests only; no live HIBP call (no key) | 🟡 |
+| FR-BR-1 | Breach adapters (XposedOrNot free, HIBP optional) | `providers/breach/xposedornot.py`, `hibp.py` | FS parsing, sensitive flag, cache, 429, daily budget; live XposedOrNot call from the Render image | ✅ XposedOrNot / 🟡 HIBP (no key) |
 | FR-BR-2 | Breach events and findings | `breach/service.py` | F `test_breach_check_creates_findings_and_alerts_once`, `test_clean_email_has_no_breaches` | ✅ |
 | FR-BR-3 | No plaintext passwords | design | No password field exists in the schema; A `test_secrets_never_appear_in_logs` | ✅ |
 | FR-BR-4 | Scheduled; exactly-once alerts | `monitoring/service.py` | F `test_breach_check_creates_findings_and_alerts_once`, `test_scheduled_run_is_recorded` | ✅ |

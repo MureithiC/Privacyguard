@@ -39,6 +39,12 @@ Status as of 2026‑12‑18. ✅ done and tested · 🟡 partial · ⏳ pending 
 | C‑15 | Dockerfiles, compose stack, CI workflow, production configuration guard |
 | C‑16 | Scan progress polling for the asynchronous worker (found by the Docker E2E run) |
 | C‑17 | Interactive API docs disabled in production |
+| C‑18 | Free, no-key data sources: XposedOrNot breach adapter (cached, daily budget), GDELT news adapter, `["free"]` provider setting |
+| C‑19 | Data broker directory from the official California Data Broker Registry (602 brokers, 1,204 contacts), one-tap opt-out drafts, DROP link for California residents |
+| C‑20 | "Add a page you found": user-reported findings get the same removal, tracking and re-check workflow |
+| C‑21 | Free for everyone (`ALL_FREE`): fair-use entitlements, no paid tiers shown; data-source credits on every page |
+| C‑22 | Without a real email service, requests to real organisations become manual with the official address (never "sent" falsely) |
+| C‑23 | HTTP client logs silenced and URL-encoded emails redacted (found in the live container: the checked email was being logged) |
 
 ## Pending and blocked
 
@@ -49,8 +55,8 @@ Status as of 2026‑12‑18. ✅ done and tested · 🟡 partial · ⏳ pending 
 | B‑12 | Pwned Passwords check on the signup and password-change forms | P2 | ⏳ | Reuse the `/password-check` code |
 | B‑13 | Registration that does not reveal whether an email is registered ("check your inbox") | P2 | ⏳ | Currently returns `email_taken` |
 | B‑14 | CAPTCHA / Cloudflare Turnstile on Quick Check | P1 before launch | ⏳ | Rate limits exist |
-| B‑15 | Production search provider key and quality evaluation | P0 | ⛔ API key | Brave adapter ready; consider adding a news API (e.g. GDELT) |
-| B‑16 | HIBP API key (commercial licence for a consumer service) | P0 | ⛔ licence | Adapter ready |
+| B‑15 | General web search (people-search pages, forums) | P1 | ⛔ no free official API | Brave adapter switches on automatically if a key is ever added (≈$5 credit/month ≈ 1,000 searches). Coverage today: news (GDELT), broker registry, user-added pages |
+| B‑16 | Breach data capacity | P1 | 🟡 | XposedOrNot free tier ≈100 checks/day per server IP (budget set to 90, results cached 12 h). Its README steers product use to xonAPI+; confirm terms with XposedOrNot. HIBP adapter remains for later |
 | B‑17 | Seed the real contact registry for the top ~200 data brokers and people-search sites in launch markets | P0 | ⛔ ops staff | Must follow ADR-0005: official source plus reviewer |
 | B‑18 | Counsel review of the legal registry and templates (EU, UK, KE first) | P0 | ⛔ counsel | Kenya deadline and links flagged "confirm with counsel" |
 | B‑19 | Playwright automation for approved broker opt-out forms (no CAPTCHA bypass) | P2 | ⏳ | Manual channel with guidance today |
@@ -74,4 +80,8 @@ Status as of 2026‑12‑18. ✅ done and tested · 🟡 partial · ⏳ pending 
 | B‑41 | Identity document verification workflow (only where a controller requires it) | P3 | ⏳ | Separate restricted bucket, 30-day expiry |
 | B‑44 | Explicit special-category consent at monitoring opt-in | P1 | ⏳ | DPIA §2 |
 | B‑45 | DPAs and transfer impact assessments with HIBP, the search provider and the email provider | P0 | ⛔ legal | |
+| B‑48 | GDELT live verification | P1 | ⏳ | Not reachable from the build sandbox; built from the official docs and tested with recorded shapes. Verify on the first live scan |
+| B‑49 | Own matching model trained on users' confirmed and rejected findings (opt-in, de-identified features only) | P2 | ⏳ | Replaces hand-tuned confidence weights once there is enough labelled data |
+| B‑50 | More official broker registries (Vermont, Texas, Oregon) | P2 | ⏳ | Same importer pattern as California |
+| B‑51 | Free transactional email (e.g. Brevo free plan or a Gmail app password) for real sign-up codes and sending | P0 before public users | ⏳ | Until then, codes are shown on screen (test only) and requests are sent by the user |
 | B‑47 | Account suspension flag and an admin endpoint (today: lock plus session revoke via SQL; see the runbook §3.5) | P1 before launch | ⏳ | |

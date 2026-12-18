@@ -1,3 +1,4 @@
+import { Credits } from "./credits";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "./ui";
@@ -50,12 +51,9 @@ export function PublicFooter() {
         <div>
           <p className="font-semibold text-ink">Important</p>
           <p className="mt-2">
-            PrivacyGuard is not a law firm and doesn't give legal advice. Sending a request doesn't guarantee removal. Breach data from{" "}
-            <a className="link" href="https://haveibeenpwned.com" rel="noreferrer" target="_blank">
-              Have I Been Pwned
-            </a>
-            .
+            PrivacyGuard is not a law firm and doesn't give legal advice. Sending a request doesn't guarantee removal.
           </p>
+          <Credits className="mt-2" />
         </div>
       </div>
     </footer>

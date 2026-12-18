@@ -1,6 +1,7 @@
-# Render Blueprint: a TEST deployment of PrivacyGuard. Real search and breach data are used when
-# BRAVE_API_KEY / HIBP_API_KEY are set (Render asks for them; leave blank to use demo data).
-# No email service: sign-up codes are shown on screen. Not for production use.
+# Render Blueprint: a TEST deployment of PrivacyGuard using free, no-key live data sources:
+# XposedOrNot (breaches), GDELT (news), the California Data Broker Registry and Pwned Passwords.
+# No email service yet: sign-up codes are shown on screen and removal requests are sent by the user
+# from their own inbox to the official address. Not for production use.
 # On Render: New → Blueprint → pick this repository → Apply.
 services:
   - type: web
@@ -27,13 +28,9 @@ services:
       - key: COOKIE_SECURE
         value: "true"
       - key: SEARCH_PROVIDERS
-        value: '["auto"]'
+        value: '["free"]'
       - key: BREACH_PROVIDERS
-        value: '["auto"]'
-      - key: BRAVE_API_KEY
-        sync: false
-      - key: HIBP_API_KEY
-        sync: false
+        value: '["free"]'
       - key: EMAIL_BACKEND
         value: console
       - key: DEMO_SHOW_CODES

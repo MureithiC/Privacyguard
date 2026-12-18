@@ -89,7 +89,11 @@ def assert_public_url(url: str) -> None:
         raise UnsafeUrl("unsupported scheme")
     if parts.port not in (None, 80, 443):
         raise UnsafeUrl("non-standard port")
-    for info in socket.getaddrinfo(parts.hostname, None):
+    try:
+        infos = socket.getaddrinfo(parts.hostname, None)
+    except (socket.gaierror, UnicodeError) as exc:
+        raise UnsafeUrl("host does not resolve") from exc
+    for info in infos:
         ip = ipaddress.ip_address(info[4][0])
         if not ip.is_global or ip.is_multicast:
             raise UnsafeUrl("non-public address")

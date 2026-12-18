@@ -33,7 +33,7 @@ export default function BreachesPage() {
     <>
       <PageHeader
         title="Breach Monitoring"
-        description="We check your verified email addresses against known data breaches through Have I Been Pwned, and alert you to new ones. We never store or show passwords."
+        description="We check your verified email addresses against known data breaches using public breach databases, and alert you to new ones. We never store or show passwords."
         actions={
           <>
             <ButtonLink href="/password-check" variant="secondary">Check a password</ButtonLink>
@@ -75,7 +75,7 @@ export default function BreachesPage() {
                 {b.breach.data_classes.map((d: string) => <Badge key={d} tone={d === "Passwords" ? "danger" : "neutral"}>{d}</Badge>)}
               </div>
               {b.breach.description && <p className="mt-3 text-sm text-ink-soft">{b.breach.description}</p>}
-              <p className="mt-3 text-xs text-muted">Source: {b.breach.provider === "hibp" ? "Have I Been Pwned" : b.breach.provider}</p>
+              <p className="mt-3 text-xs text-muted">Source: {({ hibp: "Have I Been Pwned", xposedornot: "XposedOrNot", demo: "Demo data" } as Record<string, string>)[b.breach.provider] ?? b.breach.provider}</p>
             </li>
           ))}
         </ul>

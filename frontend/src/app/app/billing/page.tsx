@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Alert, Badge, Button, PageHeader, Spinner, cx } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
-import { useResource, useSession } from "@/lib/hooks";
+import { useMeta, useResource, useSession } from "@/lib/hooks";
 
 const CURRENCIES = ["USD", "EUR", "GBP", "KES"];
 const fmt = (minor: number, cur: string) => new Intl.NumberFormat(undefined, { style: "currency", currency: cur, maximumFractionDigits: cur === "KES" ? 0 : 2 }).format(minor / 100);
@@ -14,6 +14,7 @@ export default function BillingPage() {
   const { data: sub, reload } = useResource<any>("/billing/subscription");
   const [cur, setCur] = useState("USD");
   const [msg, setMsg] = useState<{ tone: "ok" | "danger" | "warn"; text: string } | null>(null);
+  const meta = useMeta();
 
   async function choose(code: string) {
     setMsg(null);
@@ -26,6 +27,30 @@ export default function BillingPage() {
     }
   }
 
+  if (meta?.all_free) {
+    const e = sub?.entitlements;
+    return (
+      <>
+        <PageHeader title="Plan" description="PrivacyGuard is free for everyone. There is nothing to pay and no card to add." />
+        <div className="card max-w-xl p-5">
+          <div className="flex items-center justify-between">
+            <p className="font-semibold">Free for everyone</p>
+            <Badge tone="brand">Your plan</Badge>
+          </div>
+          {e && (
+            <ul className="mt-4 space-y-1.5 text-sm text-ink-soft">
+              <li>Up to {e.profiles} people you&apos;re authorised to act for</li>
+              <li>{e.scans_per_month} scans a month</li>
+              <li>{e.requests_per_month} removal requests a month</li>
+              <li>{e.monitored_emails} monitored emails</li>
+              <li>News &amp; mentions, automatic follow-ups</li>
+            </ul>
+          )}
+          <p className="mt-4 text-xs text-muted">These fair-use limits protect the free data sources we rely on. Tell us if they get in your way.</p>
+        </div>
+      </>
+    );
+  }
   if (loading && !plans) return <Spinner />;
   return (
     <>

@@ -1,0 +1,58 @@
+{
+ "BreachMetrics": {},
+ "BreachesSummary": {
+  "site": "Doordash-2026;BreachForums-2026;NetEase"
+ },
+ "ExposedBreaches": {
+  "breaches_details": [
+   {
+    "breach": "Doordash-2026",
+    "details": "DoorDash, an online food delivery platform, identified a data breach in November 2026 following an AI-powered cyberattack believed to have begun in October. A group known as The Cabal claimed responsibility and published 6.9M consumer records containing email addresses, names, phone numbers, and physical addresses, allegedly part of a larger dataset exceeding 300M records.",
+    "domain": "doordash.com",
+    "industry": "Food",
+    "logo": "https://xposedornot.com/static/logos/Doordash.png",
+    "password_risk": "unknown",
+    "references": "",
+    "searchable": "Yes",
+    "verified": "Yes",
+    "xposed_data": "Email addresses;Names;Physical addresses;Phone numbers",
+    "xposed_date": "2026",
+    "xposed_records": 6898474,
+    "added": "2026-12-08T09:55:33+00:00"
+   },
+   {
+    "breach": "BreachForums-2026",
+    "details": "BreachForums, a hacking forum, was compromised by a rival forum in December 2026, with data subsequently published online exposing 718k unique email addresses belonging to registered users and individuals whose information appeared in forum posts and private messages. Registered user records also contained usernames and Argon2 password hashes.",
+    "domain": "bf.st",
+    "industry": "Information Technology",
+    "logo": "https://xposedornot.com/static/logos/BreachForums.png",
+    "password_risk": "hardtocrack",
+    "references": "",
+    "searchable": "Yes",
+    "verified": "Yes",
+    "xposed_data": "Email addresses;Usernames;Passwords;",
+    "xposed_date": "2026",
+    "xposed_records": 718860,
+    "added": "2026-12-04T04:33:38+00:00"
+   },
+   {
+    "breach": "NetEase",
+    "details": "NetEase, a Chinese internet technology company, suffered a data breach in 2015, where personal information of around 200 million users was exposed, including email addresses, usernames, and hashed passwords.",
+    "domain": "163.com",
+    "industry": "Information Technology",
+    "logo": "https://xposedornot.com/static/logos/Netease.png",
+    "password_risk": "plaintext",
+    "references": "https://www.hackread.com/hacker-selling-1-billion-chinese-internet-giants-data/",
+    "searchable": "No",
+    "verified": "No",
+    "xposed_data": "Email addresses;Passwords",
+    "xposed_date": "2015",
+    "xposed_records": 232857074,
+    "added": "2023-11-08T06:30:10+00:00"
+   }
+  ]
+ },
+ "ExposedPastes": null,
+ "PasteMetrics": null,
+ "PastesSummary": {}
+}

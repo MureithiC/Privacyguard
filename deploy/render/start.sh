@@ -5,7 +5,10 @@ export PUBLIC_WEB_URL="${PUBLIC_WEB_URL:-${RENDER_EXTERNAL_URL:-http://localhost
 
 cd /app
 alembic upgrade head
-python -m app.seed --demo
+# Fictional demo organisations only when demo data is wanted (SEED_DEMO=true).
+if [ "${SEED_DEMO:-false}" = "true" ]; then python -m app.seed --demo; else python -m app.seed; fi
+# Refresh the official California Data Broker Registry in the background; a failure never blocks start-up.
+( python -m app.modules.legal.broker_registry || echo "Data broker registry import failed; will retry on next start." >&2 ) &
 
 # The API listens only inside the container. It trusts X-Forwarded-For from the local Next.js proxy so
 # rate limits apply per visitor rather than to the proxy.

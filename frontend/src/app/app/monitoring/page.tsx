@@ -62,7 +62,7 @@ export default function MonitoringPage() {
             <select id={`f-${s.id}`} className="input" value={s.interval_hours} onChange={(e) => update(s.id, { interval_hours: Number(e.target.value) })}>
               {OPTIONS.map((h) => (
                 <option key={h} value={h} disabled={s.kind === "rescan" && h < min}>
-                  {label(h)}{s.kind === "rescan" && h < min ? " (upgrade)" : ""}
+                  {label(h)}{s.kind === "rescan" && h < min ? " (not available)" : ""}
                 </option>
               ))}
             </select>

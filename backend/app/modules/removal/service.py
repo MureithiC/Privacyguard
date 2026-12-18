@@ -161,7 +161,10 @@ def create_request(db: Session, user: User, finding_id: uuid.UUID, request_type:
         "contact_email": contact_email, "today": templates.today_str(),
     })  # fmt: skip
 
-    if contact:
+    if contact and contact.channel == SubmissionChannel.email and not can_send_email(org):
+        # No real email service is configured: the user sends it from their own inbox to the official address.
+        channel, recipient = SubmissionChannel.manual, contact.value
+    elif contact:
         channel, recipient = contact.channel, contact.value
     else:
         channel, recipient = SubmissionChannel.manual, None
@@ -314,7 +317,19 @@ def request_out(db: Session, r: RemovalRequest, with_events: bool = False) -> di
     return out
 
 
+def can_send_email(org: Organisation | None) -> bool:
+    """Real organisations are only emailed through a real email service; demo organisations use the demo outbox."""
+    from app.core.config import get_settings
+
+    return get_settings().email_backend in ("smtp", "memory") or bool(org and org.is_demo)  # memory = test double for SMTP
+
+
 def manual_guidance(f: ExposureFinding | None, contact: PrivacyContact | None) -> list[str]:
+    if contact and contact.channel == SubmissionChannel.email:
+        src = f" (from {contact.source_url})" if contact.source_url else ""
+        return [f"Email the request below from your own email address to their official privacy address: {contact.value}{src}",
+                "Use the subject line shown, and keep their reply. Do not send ID unless they explain why they need it.",
+                "Come back and click 'I have sent it' so we can track the response deadline."]  # fmt: skip
     if contact:
         return [f"Open the organisation's official privacy request page: {contact.value}",
                 "Copy the request text below into their form. Do not upload ID unless they explain why they need it.",
